@@ -1,49 +1,44 @@
 function solution(n, costs) {
-    costs.sort((a, b) => a[2] - b[2]);
+    costs.sort((a, b) => b[2] - a[2]);
     
-    const parent = Array.from({ length: n}, (_, i) => i);
+    const maps = Array.from({ length: n }, () => Array(n).fill(0));
+    costs.forEach(([s, e, c]) => {
+        maps[s][e] = c;
+        maps[e][s] = c;
+    });
     
-    const rank = Array(n).fill(0);
-    
-    let minCost = 0;
-    let edges = 0;
-    
-    for (const edge of costs) {
-        if (edges === n - 1) {
-            break;
+    const ok = (maps) => {
+        const visited = Array(n).fill(false);
+        const queue = [0];
+        visited[0] = true;
+        
+        while (queue.length > 0) {
+            const cur = queue.shift();
+            for(let next = 0; next < n; next++) {
+                if (maps[cur][next] > 0 && !visited[next]) {
+                    visited[next] = true;
+                    queue.push(next);
+                }
+            }
         }
         
-        const x = find(parent, edge[0]);
-        const y = find(parent, edge[1]);
+        return visited.every(Boolean);
+    }
+    
+    let edge = costs.length;
+    for (let i = 0; i < costs.length; i++) {
+        if (edge === n - 1) break;
+        const [s, e, c] = costs[i];
+        maps[s][e] = 0;
+        maps[e][s] = 0;
         
-        if (x !== y) {
-            union(parent, rank, x, y);
-            minCost += edge[2];
-            edges += 1;
+        if (ok(maps)) {
+            edge--;
+            continue;
         }
+        maps[s][e] = c;
+        maps[e][s] = c;
     }
     
-    return minCost;
-}
-
-function find(parent, i) {
-    if (parent[i] === i) return i;
-    
-    parent[i] = find(parent, parent[i]);
-    return parent[i];
-}
-
-function union(parent, rank, x, y) {
-    const xroot = find(parent, x);
-    const yroot = find(parent, y);
-    if (rank[xroot] < rank[yroot]) {
-        parent[xroot] = yroot;
-        return;
-    }
-    if (rank[xroot] > rank[yroot]) {
-        parent[yroot] = xroot;
-        return;
-    }
-    parent[yroot] = xroot;
-    rank[xroot] += 1;
+    return maps.reduce((acc, cur) => acc + cur.reduce((acc, cur) => acc + cur, 0), 0) / 2;
 }
