@@ -1,27 +1,27 @@
 function solution(n, edge) {
-    const connects = Array.from({ length: n }, () => []);
+    const graph = Array.from({ length: n }, () => []);
+    edge.forEach(ver => {
+        const [s, e] = [ver[0] - 1, ver[1] - 1];
+        graph[s].push(e);
+        graph[e].push(s);
+    });
     
-    for (const v of edge) {
-        const [x, y] = [v[0] - 1, v[1] - 1];
-        connects[x].push(y);
-        connects[y].push(x);
-    }
+    const visited = Array(n).fill(false);
+    visited[0] = true;
+    const queue = [[0, 0]];
+    let head = 0;
     
-    const visited = new Array(n).fill(0); 
-    visited[0] = 1;
-    const queue = [0];
-    
-    while(queue.length) {
-        const cur = queue.shift();
+    while (head < queue.length) {
+        const [node, cnt] = queue[head++];
         
-        for (const c of connects[cur]) {
-            if (!visited[c]) {
-                visited[c] = visited[cur] + 1;
-                queue.push(c);
-            }
+        for (let i = 0; i < graph[node].length; i++) {
+            const next = graph[node][i]
+            if (visited[next]) continue;
+            queue.push([next, cnt + 1]);
+            visited[next] = true;
         }
     }
     
-    const max = Math.max(...visited);
-    return visited.filter(v => v === max).length;
+    const max = queue[queue.length - 1][1];
+    return queue.filter(([_, l]) => l === max).length;
 }
