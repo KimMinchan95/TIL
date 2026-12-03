@@ -27,38 +27,44 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [q, ...l] = input;
+  const [N, M] = q.split(' ').map(Number);
+  const list = l.map((a) => [...a]);
 
-  const [question, ...board] = input;
-  const [a, b] = question.split(' ').map(Number);
+  const arr = [];
+  for (let r = 0; r <= N - 8; r++) {
+    for (let c = 0; c <= M - 8; c++) {
+      arr.push([r, c]);
+    }
+  }
 
-  const checkList = Array.from({ length: a - 7 }).reduce((acc, _, y) => {
-    return acc.concat(Array.from({ length: b - 7 }).map((_, x) => [y, x]));
-  }, []);
+  const chess = [];
+  arr.forEach(([r, c]) => {
+    const board = list.slice(r, r + 8).map((row) => row.slice(c, c + 8));
+    const memo = board
+      .map((row, idx) => {
+        const line = idx % 2 === 1 ? [...row].reverse() : row;
+        return line.join('');
+      })
+      .join('');
+    chess.push(memo);
+  });
 
-  return checkList
-    .reduce((acc, [y, x]) => {
-      const startColor = board[y][x];
+  return chess.reduce((acc, cur) => {
+    const s = cur[0];
+    let cnt = 0;
 
-      let sCount = 0;
-      let dCount = 0;
-
-      for (let i = y; i < 8 + y; i++) {
-        for (let j = x; j < 8 + x; j++) {
-          const color = (i - y + j) % 2;
-          if (color) {
-            if (board[i][j] === startColor) sCount++;
-            if (board[i][j] !== startColor) dCount++;
-            continue;
-          }
-          if (board[i][j] === startColor) dCount++;
-          if (board[i][j] !== startColor) sCount++;
-        }
+    for (let i = 0; i < cur.length; i++) {
+      if (i % 2) {
+        if (cur[i] === s) cnt++;
+      } else {
+        if (cur[i] !== s) cnt++;
       }
-      acc.push(sCount, dCount);
+    }
 
-      return acc;
-    }, [])
-    .sort((a, b) => a - b)[0];
+    const paint = Math.min(64 - cnt, cnt);
+    return Math.min(paint, acc);
+  }, Number.MAX_SAFE_INTEGER);
 };
 
 //! 정답 출력
