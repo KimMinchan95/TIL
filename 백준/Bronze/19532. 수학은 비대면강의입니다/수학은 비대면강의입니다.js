@@ -26,18 +26,17 @@ const fileRead = (type) => {
 //! 풀이
 const answer = () => {
   //! 파일 읽기
-  const input = fileRead(TYPES.ROW);
+  const input = fileRead(TYPES.ROW).map(Number);
 
-  const [a, b, c, d, e, f] = input.map(Number);
+  const [a, b, c, d, e, f] = input;
 
-  const func = (x, y) => {
-    return a * x + b * y === c && d * x + e * y === f;
-  };
-
-  for (let i = -999; i <= 999; i++) {
-    for (let j = -999; j <= 999; j++) {
-      if (!func(i, j)) continue;
-      return `${i} ${j}`;
+  for (let x = -999; x <= 999; x++) {
+    for (let y = -999; y <= 999; y++) {
+      const q1 = a * x + b * y === c;
+      const q2 = d * x + e * y === f;
+      if (q1 && q2) {
+        return `${x} ${y}`;
+      }
     }
   }
 };
