@@ -1,3 +1,9 @@
+const TYPES = {
+  SINGLE: 'SINGLE',
+  ROW: 'ROW',
+  COL: 'COL',
+};
+
 // ** 파일 읽는 방식들 ** //
 const fileRead = (type) => {
   // 로컬인지에 대한 설정
@@ -8,7 +14,7 @@ const fileRead = (type) => {
 
   const fileRead = require('fs').readFileSync(filePath);
   // 한개
-  if (type === TYPES.ONE) return fileRead.toString().trim();
+  if (type === TYPES.SINGLE) return fileRead.toString().trim();
   // 한줄
   if (type === TYPES.ROW) return fileRead.toString().split(' ');
   // Column
@@ -17,32 +23,28 @@ const fileRead = (type) => {
   throw new Error('파일 읽는 방식 다시 확인해라');
 };
 
-const TYPES = {
-  ONE: 'ONE',
-  ROW: 'ROW',
-  COL: 'COL',
-};
-
 //! 풀이
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [q, l] = input;
+  const [N, M] = q.split(' ').map(Number);
+  const list = l.split(' ').map(Number);
 
-  const [[count, M], list] = input.map((cur) => cur.split(' ').map(Number));
+  list.sort((a, b) => b - a);
 
-  const arr = [];
-
-  for (let i = 0; i < count - 2; i++) {
-    for (let j = i + 1; j < count - 1; j++) {
-      for (let k = j + 1; k < count; k++) {
-        const sum = list[i] + list[j] + list[k];
-        if (sum > M) continue;
-        arr.push(sum);
+  let answer = 0;
+  for (let i = 0; i < N; i++) {
+    for (let j = i + 1; j < N; j++) {
+      for (let k = j + 1; k < N; k++) {
+        const num = list[i] + list[j] + list[k];
+        if (num > M) continue;
+        answer = Math.max(answer, num);
       }
     }
   }
 
-  return arr.sort((a, b) => b - a)[0];
+  return answer;
 };
 
 //! 정답 출력
