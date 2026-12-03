@@ -27,18 +27,20 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.SINGLE);
+  const N = Number(input);
 
-  const num = Number(input);
-  let count = 0;
-  let prev = 0;
-  while (count !== num) {
-    prev++;
-    if (prev.toString().indexOf('666') !== -1) {
-      count++;
+  let cnt = 1;
+  let title = 667;
+  while (N !== cnt) {
+    const str = String(title);
+    const has = str.includes('666');
+    if (has) {
+      cnt++;
     }
+    title++;
   }
 
-  return prev;
+  return title - 1;
 };
 
 //! 정답 출력
