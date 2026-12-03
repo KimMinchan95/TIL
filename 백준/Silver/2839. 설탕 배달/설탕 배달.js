@@ -27,20 +27,18 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.SINGLE);
-
   const num = Number(input);
 
-  let result = -1;
+  const result = [];
 
-  for (let i = 0; i * 5 <= num; i++) {
-    for (let j = 0; j * 3 - i * 5 <= num; j++) {
-      if (i * 5 + j * 3 === num) {
-        result = i + j;
+  for (let i = 0; i <= num / 3; i++) {
+    for (let j = 0; j <= num / 5; j++) {
+      if (i * 3 + j * 5 === num) {
+        result.push(i + j);
       }
     }
   }
-
-  return result;
+  return result.length === 0 ? -1 : Math.min(...result);
 };
 
 //! 정답 출력
