@@ -27,23 +27,18 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.SINGLE);
-
   const num = Number(input);
 
-  let result = 0;
-
-  for (let i = Math.floor(num / 2); i < num; i++) {
-    const sum = i
-      .toString()
-      .split('')
-      .map(Number)
-      .reduce((acc, cur) => acc + cur, 0);
-    if (sum + i !== num) continue;
-    result = i;
-    break;
+  let answer = 0;
+  for (let i = 0; i < num; i++) {
+    let memo =
+      i + [...String(i)].map(Number).reduce((acc, cur) => acc + cur, 0);
+    if (memo === num) {
+      answer = i;
+      break;
+    }
   }
-
-  return result;
+  return answer;
 };
 
 //! 정답 출력
