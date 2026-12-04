@@ -26,12 +26,12 @@ const fileRead = (type) => {
 //! 풀이
 const answer = () => {
   //! 파일 읽기
-  const input = fileRead(TYPES.COL);
-
-  const [count, ...list] = input.map(Number);
-
-  return list.sort((a, b) => a - b).join('\n');
+  const input = fileRead(TYPES.COL).map(Number);
+  input.shift();
+  input.sort((a, b) => a - b);
+  input.forEach((cur) => {
+    console.log(cur);
+  });
 };
 
-//! 정답 출력
-console.log(answer());
+answer();
