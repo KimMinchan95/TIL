@@ -27,19 +27,10 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
-
-  input.shift();
-
-  return input
-    .map((cur) => cur.split(' '))
-    .sort(([aAge, aName], [bAge, bName]) => {
-      const numAAge = Number(aAge);
-      const numBAge = Number(bAge);
-
-      if (numAAge !== numBAge) {
-        return numAAge - numBAge;
-      }
-    })
+  const [N, ...l] = input;
+  const list = l.map((cur) => cur.split(' '));
+  return list
+    .sort((a, b) => a[0] - b[0])
     .map((cur) => cur.join(' '))
     .join('\n');
 };
