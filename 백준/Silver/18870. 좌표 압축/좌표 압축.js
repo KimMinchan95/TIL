@@ -27,20 +27,16 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [N, l] = input;
+  const list = l.split(' ').map(Number);
+  const arr = [...new Set([...list].sort((a, b) => a - b))];
 
-  input.shift();
+  const map = new Map();
+  arr.forEach((cur, i) => {
+    map.set(cur, i);
+  });
 
-  const mapped = input[0].split(' ').map(Number);
-
-  const filtered = [...new Set(mapped)].sort((a, b) => a - b);
-  const map = new Map(filtered.map((cur, i) => [cur, i]));
-
-  return mapped
-    .reduce((acc, cur) => {
-      acc.push(map.get(cur));
-      return acc;
-    }, [])
-    .join(' ');
+  return list.map((cur) => map.get(cur)).join('\n');
 };
 
 //! 정답 출력
