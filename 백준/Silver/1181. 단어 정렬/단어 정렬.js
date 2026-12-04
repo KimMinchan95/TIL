@@ -27,19 +27,13 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
-
-  const [count, ...list] = input;
-
-  return [
-    ...new Set(
-      list.sort((a, b) => {
-        if (a.length !== b.length) {
-          return a.length - b.length;
-        }
-        return a.localeCompare(b);
-      })
-    ),
-  ].join('\n');
+  const [N, ...l] = input;
+  const list = [...new Set(l)];
+  return list
+    .sort((a, b) =>
+      a.length !== b.length ? a.length - b.length : a.localeCompare(b)
+    )
+    .join('\n');
 };
 
 //! 정답 출력
