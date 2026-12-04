@@ -27,11 +27,7 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.SINGLE);
-
-  return input
-    .split('')
-    .sort((a, b) => b - a)
-    .join('');
+  return [...input].sort((a, b) => b - a).join('');
 };
 
 //! 정답 출력
