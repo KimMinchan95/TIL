@@ -30,9 +30,11 @@ const answer = () => {
 
   const set = new Set();
 
-  for (let i = 0; i <= input.length; i++) {
-    for (let j = i + 1; j <= input.length; j++) {
-      set.add(input.slice(i, j));
+  for (let i = 0; i < input.length; i++) {
+    let sub = '';
+    for (let j = i; j < input.length; j++) {
+      sub += input[j];
+      set.add(sub);
     }
   }
 
