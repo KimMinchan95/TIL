@@ -26,12 +26,11 @@ const fileRead = (type) => {
 //! 풀이
 const answer = () => {
   //! 파일 읽기
-  const input = fileRead(TYPES.COL);
-
-  const list = input.map(Number).sort((a, b) => a - b);
-
-  return [list.reduce((acc, cur) => acc + cur, 0) / 5, list[2]].join(`\n`);
+  const input = fileRead(TYPES.COL).map(Number);
+  input.sort((a, b) => a - b);
+  console.log(input.reduce((acc, cur) => acc + cur, 0) / 5);
+  console.log(input[2]);
 };
 
 //! 정답 출력
-console.log(answer());
+answer();
