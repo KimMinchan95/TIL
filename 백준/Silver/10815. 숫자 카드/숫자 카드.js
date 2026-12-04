@@ -27,14 +27,16 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [_, l1, __, l2] = input;
+  const hasList = l1.split(' ');
+  const checkList = l2.split(' ');
 
-  const [_, str1, __, str2] = input;
-  const NDICT = Object.fromEntries(str1.split(' ').map((cur) => [cur, 1]));
-  const MList = str2.split(' ');
+  const map = new Map();
+  hasList.forEach((cur) => {
+    map.set(cur, true);
+  });
 
-  return MList.map((num) => {
-    return NDICT[num] || 0;
-  }).join(' ');
+  return checkList.map((cur) => Number(map.has(cur))).join(' ');
 };
 
 //! 정답 출력
