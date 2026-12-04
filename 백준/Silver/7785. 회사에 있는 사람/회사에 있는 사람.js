@@ -27,31 +27,21 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [n, ...l] = input;
+  const list = l.map((cur) => cur.split(' '));
 
-  input.shift();
+  const set = new Set();
+  list.forEach((cur) => {
+    const [name, state] = cur;
+    if (state === 'enter') {
+      set.add(name);
+    }
+    if (state === 'leave') {
+      set.delete(name);
+    }
+  });
 
-  const stateDict = {
-    ENTER: 'enter',
-    LEAVE: 'leave',
-  };
-
-  return [
-    ...input.reduce((acc, cur) => {
-      const [name, state] = cur.split(' ');
-
-      if (Object.is(stateDict.ENTER, state)) {
-        acc.add(name, 1);
-      }
-      if (Object.is(stateDict.LEAVE, state)) {
-        acc.delete(name);
-      }
-
-      return acc;
-    }, new Set()),
-  ]
-    .sort()
-    .reverse()
-    .join('\n');
+  return [...set].sort().reverse().join('\n');
 };
 
 //! 정답 출력
