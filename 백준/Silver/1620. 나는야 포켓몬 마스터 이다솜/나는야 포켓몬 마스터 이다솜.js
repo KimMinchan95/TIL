@@ -27,23 +27,22 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [q, ...l] = input;
+  const [N, M] = q.split(' ').map(Number);
 
-  const [M, N] = input.shift().split(' ').map(Number);
-  const DictName = new Map(input.slice(0, M).map((cur, idx) => [cur, idx + 1]));
-  const DictNumber = new Map(
-    input.slice(0, M).map((cur, idx) => [idx + 1, cur])
-  );
+  const map = new Map();
+  for (let i = 0; i < N; i++) {
+    map.set(l[i], `${i + 1}`);
+    map.set(`${i + 1}`, l[i]);
+  }
 
-  return input
-    .slice(M)
-    .map((cur) => {
-      const num = Number(cur);
-      if (isNaN(num)) {
-        return DictName.get(cur);
-      }
-      return DictNumber.get(num);
-    })
-    .join('\n');
+  const result = [];
+  for (let i = N; i < N + M; i++) {
+    const cur = l[i];
+    result.push(map.get(cur));
+  }
+
+  return result.join('\n');
 };
 
 //! 정답 출력
