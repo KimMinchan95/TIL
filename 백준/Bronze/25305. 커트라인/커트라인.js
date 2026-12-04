@@ -27,11 +27,11 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
-
-  const [[count, cut], list] = input.map((cur) => cur.split(' ').map(Number));
-
-  const sorted = list.sort((a, b) => b - a);
-  return sorted[cut - 1];
+  const [q, l] = input;
+  const [N, k] = q.split(' ').map(Number);
+  const list = l.split(' ').map(Number);
+  list.sort((a, b) => b - a);
+  return list[k - 1];
 };
 
 //! 정답 출력
