@@ -27,9 +27,7 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
-
-  const [count, ...list] = input.map(Number);
-
+  const [N, ...list] = input.map(Number);
   return list.sort((a, b) => a - b).join('\n');
 };
 
