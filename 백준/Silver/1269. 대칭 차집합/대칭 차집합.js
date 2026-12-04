@@ -27,14 +27,23 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [_, l1, l2] = input;
+  const s1 = new Set(l1.split(' '));
+  const s2 = new Set(l2.split(' '));
 
-  input.shift();
-  const arr1 = input[0].split(' ');
-  const arr2 = input[1].split(' ');
-  const len = arr1.length + arr2.length;
-  return (
-    new Set([...input[0].split(' '), ...input[1].split(' ')]).size * 2 - len
-  );
+  let cnt = 0;
+  for (const n of s1) {
+    if (!s2.has(n)) {
+      cnt++;
+    }
+  }
+  for (const n of s2) {
+    if (!s1.has(n)) {
+      cnt++;
+    }
+  }
+
+  return cnt;
 };
 
 //! 정답 출력
