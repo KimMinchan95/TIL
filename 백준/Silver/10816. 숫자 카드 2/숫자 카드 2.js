@@ -27,24 +27,27 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [_, l1, __, l2] = input;
+  const list1 = l1.split(' ');
+  const list2 = l2.split(' ');
 
-  const [N, NList, M, MList] = input;
-  const map = NList.split(' ').reduce((acc, cur) => {
-    if (acc.has(cur)) {
-      acc.set(cur, acc.get(cur) + 1);
+  const map = new Map();
+  list1.forEach((cur) => {
+    if (map.has(cur)) {
+      map.set(cur, map.get(cur) + 1);
     } else {
-      acc.set(cur, 1);
+      map.set(cur, 1);
     }
-    return acc;
-  }, new Map());
-
-  return MList.split(' ')
-    .map((cur) => {
+  });
+  return list2
+    .reduce((acc, cur) => {
       if (map.has(cur)) {
-        return map.get(cur);
+        acc.push(map.get(cur));
+      } else {
+        acc.push(0);
       }
-      return 0;
-    })
+      return acc;
+    }, [])
     .join(' ');
 };
 
