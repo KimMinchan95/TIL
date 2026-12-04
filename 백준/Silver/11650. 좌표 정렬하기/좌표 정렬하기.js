@@ -27,17 +27,10 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
-
-  const [count, ...list] = input;
-
+  const [N, ...l] = input;
+  const list = l.map((cur) => cur.split(' ').map(Number));
   return list
-    .map((cur) => cur.split(' ').map(Number))
-    .sort(([a1, a2], [b1, b2]) => {
-      if (a1 !== b1) {
-        return a1 - b1;
-      }
-      return a2 - b2;
-    })
+    .sort((a, b) => (a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]))
     .map((cur) => cur.join(' '))
     .join('\n');
 };
