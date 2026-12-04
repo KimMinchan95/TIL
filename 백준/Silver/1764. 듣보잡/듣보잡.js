@@ -27,19 +27,17 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [q, ...list] = input;
+  const [N, M] = q.split(' ').map(Number);
 
-  const [N, M] = input.shift().split(' ').map(Number);
-
-  const [NList, MList] = [input.slice(0, N), input.slice(N)];
-
-  const map = NList.reduce((acc, cur) => {
-    acc.set(cur, 1);
-    return acc;
-  }, new Map());
-
-  const list = MList.filter((cur) => map.has(cur));
-  return [list.length, ...list.sort((a, b) => a.localeCompare(b))].join('\n');
+  const set = new Set(list.slice(0, N));
+  const arr = [];
+  list.slice(N, N + M).forEach((cur) => {
+    if (set.has(cur)) arr.push(cur);
+  });
+  console.log(arr.length);
+  arr.sort().forEach((cur) => console.log(cur));
 };
 
 //! 정답 출력
-console.log(answer());
+answer();
