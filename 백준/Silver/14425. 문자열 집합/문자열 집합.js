@@ -27,14 +27,15 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
+  const [q, ...l] = input;
+  const [N, M] = q.split(' ').map(Number);
+  const set = new Set(l.slice(0, N));
 
-  const [N, M] = input.shift().split(' ').map(Number);
-  const NList = input.slice(0, N);
-  const MList = input.slice(N);
-
-  const NDict = new Map(NList.map((cur) => [cur, 1]));
-
-  return MList.filter((cur) => Number(NDict.has(cur))).length;
+  let cnt = 0;
+  for (let i = N; i < N + M; i++) {
+    if (set.has(l[i])) cnt++;
+  }
+  return cnt;
 };
 
 //! 정답 출력
