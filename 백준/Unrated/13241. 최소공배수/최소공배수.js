@@ -26,18 +26,15 @@ const fileRead = (type) => {
 //! 풀이
 const answer = () => {
   //! 파일 읽기
-  const input = fileRead(TYPES.SINGLE);
+  const input = fileRead(TYPES.ROW);
+  const [A, B] = input.map(Number).sort((a, b) => b - a);
 
   const gcd = (a, b) => {
-    while (b > 0) {
-      let r = a % b;
-      a = b;
-      b = r;
+    while (b !== 0) {
+      [a, b] = [b, a % b];
     }
     return a;
   };
-
-  const [A, B] = input.split(' ').map(Number);
 
   return (A * B) / gcd(A, B);
 };
