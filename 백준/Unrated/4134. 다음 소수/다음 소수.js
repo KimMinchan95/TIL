@@ -38,6 +38,7 @@ const solve = () => {
 
   const set = new Set();
   const isPrime = (n) => {
+    if (set.has(n)) return true;
     if (n < 2) return false;
     if (n === 2) return true;
     if (n % 2 === 0) return false;
@@ -45,29 +46,19 @@ const solve = () => {
     for (let i = 3; i * i <= n; i += 2) {
       if (n % i === 0) return false;
     }
+
+    set.add(n);
     return true;
-  };
-  const getPrime = (n) => {
-    const prime = isPrime(n);
-    if (prime) {
-      set.add(n);
-    }
-    return prime;
   };
 
   return input
-    .reduce((acc, cur) => {
-      if (set.has(cur) || getPrime(cur)) {
-        acc.push(cur);
-      } else {
-        let num = cur;
-        while (!getPrime(num)) {
-          num++;
-        }
-        acc.push(num);
+    .map((cur) => {
+      let num = cur;
+      while (!isPrime(num)) {
+        num++;
       }
-      return acc;
-    }, [])
+      return num;
+    })
     .join('\n');
 };
 
