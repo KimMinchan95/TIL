@@ -36,27 +36,34 @@ const solve = () => {
   const input = readInput(TYPES.NUMS);
   input.shift();
 
-  const memo = new Set();
-  memo.add(2);
+  const getPrimes = (n) => {
+    const isPrime = Array(n + 1).fill(true);
+    isPrime[0] = false;
+    isPrime[1] = false;
 
-  const isPrime = (n) => {
-    for (let i = 3; i * i <= n; i++) {
-      if (n % i === 0) return;
+    for (let i = 2; i * i <= n; i++) {
+      if (!isPrime[i]) continue;
+      for (let j = i * i; j <= n; j += i) {
+        isPrime[j] = false;
+      }
     }
-    memo.add(n);
+
+    const primes = [];
+    for (let i = 2; i <= n; i++) {
+      if (isPrime[i]) {
+        primes.push(i);
+      }
+    }
+    return primes;
   };
 
-  const max = Math.max(...input);
-  for (let i = 3; i <= max; i += 2) {
-    isPrime(i);
-  }
-  const list = [...memo];
+  const primes = getPrimes(Math.max(...input));
+  const set = new Set(primes);
 
   return input
-    .map((n) => {
-      const half = list.filter((cur) => cur <= n / 2);
-
-      return half.filter((cur) => memo.has(n - cur)).length;
+    .map((num) => {
+      const half = primes.filter((n) => n <= num / 2);
+      return half.filter((n) => set.has(num - n)).length;
     })
     .join('\n');
 };
