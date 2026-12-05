@@ -27,26 +27,22 @@ const fileRead = (type) => {
 const answer = () => {
   //! 파일 읽기
   const input = fileRead(TYPES.COL);
-
-  input.shift();
+  const [T, ...l] = input;
+  const list = l.map((cur) =>
+    cur
+      .split(' ')
+      .map(Number)
+      .sort((a, b) => b - a),
+  );
 
   const gcd = (a, b) => {
-    while (b > 0) {
-      let r = a % b;
-      a = b;
-      b = r;
+    while (b !== 0) {
+      [a, b] = [b, a % b];
     }
     return a;
   };
 
-  return input
-    .reduce((acc, cur) => {
-      const [A, B] = cur.split(' ').map(Number);
-
-      acc.push((A * B) / gcd(A, B));
-      return acc;
-    }, [])
-    .join('\n');
+  return list.map(([a, b]) => (a * b) / gcd(a, b)).join('\n');
 };
 
 //! 정답 출력
