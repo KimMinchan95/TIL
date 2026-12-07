@@ -1,67 +1,67 @@
+const fs = require('fs');
+
 const TYPES = {
-  SINGLE: 'SINGLE',
-  ROW: 'ROW',
-  COL: 'COL',
+  SINGLE: 'SINGLE', // 한 토큰(문자열)
+  NUM: 'NUM', // 한 숫자
+  ROW: 'ROW', // 공백 구분 문자열 배열
+  NUMS: 'NUMS', // 공백/개행 구분 숫자 배열 (N개 입력에 유용)
+  LINES: 'LINES', // 줄 단위 문자열 배열
 };
 
-// ** 파일 읽는 방식들 ** //
-const fileRead = (type) => {
-  // 로컬인지에 대한 설정
+const readInput = (type = TYPES.SINGLE) => {
   const localPath = './question.txt';
-  const testPath = '/dev/stdin';
-  const isTest = process.platform === 'linux';
-  const filePath = isTest ? testPath : localPath;
+  const isLinux = process.platform === 'linux';
+  const filePath = isLinux || !fs.existsSync(localPath) ? 0 : localPath;
 
-  const fileRead = require('fs').readFileSync(filePath);
-  // 한개
-  if (type === TYPES.SINGLE) return fileRead.toString().trim();
-  // 한줄
-  if (type === TYPES.ROW) return fileRead.toString().split(' ');
-  // Column
-  if (type === TYPES.COL) return fileRead.toString().trim().split('\n');
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
 
-  throw new Error('파일 읽는 방식 다시 확인해라');
+  switch (type) {
+    case TYPES.SINGLE:
+      return raw;
+    case TYPES.NUM:
+      return Number(raw);
+    case TYPES.ROW:
+      return raw === '' ? [] : raw.split(/ +/);
+    case TYPES.NUMS:
+      return raw === '' ? [] : raw.trim().split(/\s+/).map(Number);
+    case TYPES.LINES:
+      return raw === '' ? [] : raw.split(/\r?\n/);
+    default:
+      throw new Error(`알 수 없는 입력 타입입니다: ${type}`);
+  }
 };
 
 //! 풀이
-const answer = () => {
-  //! 파일 읽기
-  const input = fileRead(TYPES.COL);
+const solve = () => {
+  const input = readInput(TYPES.LINES);
 
-  input.shift();
+  const [N, ...list] = input;
 
-  const command = {
-    stack: [],
-    1: (num) => {
-      command.stack.push(num);
+  const stack = [];
+  const COMMAND = {
+    1: (x) => {
+      stack.push(x);
     },
-    2: () => {
-      if (!command.stack.length) return -1;
-      return command.stack.pop();
-    },
-    3: () => {
-      return command.stack.length;
-    },
-    4: () => {
-      if (!command.stack.length) return 1;
-      return 0;
-    },
-    5: () => {
-      if (command.stack.length) return command.stack[command.stack.length - 1];
-      return -1;
-    },
+    2: () => stack.pop() || -1,
+    3: () => stack.length,
+    4: () => (!stack.length ? 1 : 0),
+    5: () => stack[stack.length - 1] || -1,
   };
 
-  const answer = [];
-  input.forEach((cur, i) => {
-    const [a, b] = cur.split(' ');
-    const result = command[a](b);
-    if (result === undefined) return;
-    answer.push(result);
-  });
+  return list
+    .reduce((acc, cur) => {
+      const [com, x] = cur.split(' ').map(Number);
 
-  return answer.join('\n');
+      const result = COMMAND[com](x);
+
+      if (result !== undefined) {
+        acc.push(result);
+      }
+      return acc;
+    }, [])
+    .join('\n');
 };
 
 //! 정답 출력
-console.log(answer());
+const sol = solve();
+console.log(sol);
