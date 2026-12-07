@@ -1,76 +1,90 @@
+const fs = require('fs');
+
 const TYPES = {
-  SINGLE: 'SINGLE',
-  ROW: 'ROW',
-  COL: 'COL',
+  SINGLE: 'SINGLE', // 한 토큰(문자열)
+  NUM: 'NUM', // 한 숫자
+  ROW: 'ROW', // 공백 구분 문자열 배열
+  NUMS: 'NUMS', // 공백/개행 구분 숫자 배열 (N개 입력에 유용)
+  LINES: 'LINES', // 줄 단위 문자열 배열
 };
 
-// ** 파일 읽는 방식들 ** //
-const fileRead = (type) => {
-  // 로컬인지에 대한 설정
+const readInput = (type = TYPES.SINGLE) => {
   const localPath = './question.txt';
-  const testPath = '/dev/stdin';
-  const isTest = process.platform === 'linux';
-  const filePath = isTest ? testPath : localPath;
+  const isLinux = process.platform === 'linux';
+  const filePath = isLinux || !fs.existsSync(localPath) ? 0 : localPath;
 
-  const fileRead = require('fs').readFileSync(filePath);
-  // 한개
-  if (type === TYPES.SINGLE) return fileRead.toString().trim();
-  // 한줄
-  if (type === TYPES.ROW) return fileRead.toString().split(' ');
-  // Column
-  if (type === TYPES.COL) return fileRead.toString().trim().split('\n');
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
 
-  throw new Error('파일 읽는 방식 다시 확인해라');
+  switch (type) {
+    case TYPES.SINGLE:
+      return raw;
+    case TYPES.NUM:
+      return Number(raw);
+    case TYPES.ROW:
+      return raw === '' ? [] : raw.split(/ +/);
+    case TYPES.NUMS:
+      return raw === '' ? [] : raw.trim().split(/\s+/).map(Number);
+    case TYPES.LINES:
+      return raw === '' ? [] : raw.split(/\r?\n/);
+    default:
+      throw new Error(`알 수 없는 입력 타입입니다: ${type}`);
+  }
 };
 
 //! 풀이
-const answer = () => {
-  //! 파일 읽기
-  const input = fileRead(TYPES.COL);
-
+const solve = () => {
+  const input = readInput(TYPES.LINES);
   input.shift();
 
-  const arr = [];
+  const deck = {};
   let head = 0;
   let tail = 0;
-  const order = {
+
+  const COMMAND = {
     1: (x) => {
-      arr[--head] = x;
+      deck[--head] = x;
     },
     2: (x) => {
-      arr[tail++] = x;
+      deck[tail++] = x;
     },
     3: () => {
       if (head === tail) return -1;
-      return arr[head++];
+      const val = deck[head];
+      delete deck[head++];
+      return val;
     },
     4: () => {
       if (head === tail) return -1;
-      return arr[--tail];
+      const val = deck[--tail];
+      delete deck[tail];
+      return val;
     },
     5: () => {
       return tail - head;
     },
     6: () => {
-      return tail === head ? 1 : 0;
+      return head === tail ? 1 : 0;
     },
     7: () => {
-      return head === tail ? -1 : arr[head];
+      return head === tail ? -1 : deck[head];
     },
     8: () => {
-      return head === tail ? -1 : arr[tail - 1];
+      return head === tail ? -1 : deck[tail - 1];
     },
   };
 
   return input
-    .map((cur) => {
-      const [ord, num] = cur.split(' ');
-
-      return order[ord](num);
-    })
-    .filter((result) => result !== undefined)
+    .reduce((acc, cur) => {
+      const [c, n] = cur.split(' ').map(Number);
+      const r = COMMAND[c](n);
+      if (r !== undefined) {
+        acc.push(r);
+      }
+      return acc;
+    }, [])
     .join('\n');
 };
 
 //! 정답 출력
-console.log(answer());
+const sol = solve();
+console.log(sol);
