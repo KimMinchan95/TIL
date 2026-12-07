@@ -1,85 +1,84 @@
+const fs = require('fs');
+
 const TYPES = {
-  SINGLE: 'SINGLE',
-  ROW: 'ROW',
-  COL: 'COL',
+  SINGLE: 'SINGLE', // 한 토큰(문자열)
+  NUM: 'NUM', // 한 숫자
+  ROW: 'ROW', // 공백 구분 문자열 배열
+  NUMS: 'NUMS', // 공백/개행 구분 숫자 배열 (N개 입력에 유용)
+  LINES: 'LINES', // 줄 단위 문자열 배열
 };
 
-// ** 파일 읽는 방식들 ** //
-const fileRead = (type) => {
-  // 로컬인지에 대한 설정
+const readInput = (type = TYPES.SINGLE) => {
   const localPath = './question.txt';
-  const testPath = '/dev/stdin';
-  const isTest = process.platform === 'linux';
-  const filePath = isTest ? testPath : localPath;
+  const isLinux = process.platform === 'linux';
+  const filePath = isLinux || !fs.existsSync(localPath) ? 0 : localPath;
 
-  const fileRead = require('fs').readFileSync(filePath);
-  // 한개
-  if (type === TYPES.SINGLE) return fileRead.toString().trim();
-  // 한줄
-  if (type === TYPES.ROW) return fileRead.toString().split(' ');
-  // Column
-  if (type === TYPES.COL) return fileRead.toString().trim().split('\n');
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
 
-  throw new Error('파일 읽는 방식 다시 확인해라');
+  switch (type) {
+    case TYPES.SINGLE:
+      return raw;
+    case TYPES.NUM:
+      return Number(raw);
+    case TYPES.ROW:
+      return raw === '' ? [] : raw.split(/ +/);
+    case TYPES.NUMS:
+      return raw === '' ? [] : raw.trim().split(/\s+/).map(Number);
+    case TYPES.LINES:
+      return raw === '' ? [] : raw.split(/\r?\n/);
+    default:
+      throw new Error(`알 수 없는 입력 타입입니다: ${type}`);
+  }
 };
 
 //! 풀이
-const answer = () => {
-  //! 파일 읽기
-  const input = fileRead(TYPES.COL);
-
-  input.shift();
+const solve = () => {
+  const input = readInput(TYPES.LINES);
+  const [N, ...list] = input;
 
   const queue = [];
-  const result = [];
-  let front = 0;
-  let back = 0;
-
-  const dict = {
-    push: (num) => {
-      queue.push(num);
-      back++;
+  let pointer = 0;
+  const COMMAND = {
+    push: (x) => {
+      queue.push(x);
     },
     pop: () => {
-      if (front === back) {
+      if (queue.length === pointer) {
         return -1;
       }
-      const cur = queue[front];
-      front++;
-      return cur;
+      return queue[pointer++];
     },
     size: () => {
-      return back - front;
+      return queue.length - pointer;
     },
     empty: () => {
-      return back - front ? 0 : 1;
+      return queue.length - pointer === 0 ? 1 : 0;
     },
     front: () => {
-      if (front === back) {
-        return -1;
-      }
-      const cur = queue[front];
-      return cur;
+      if (queue.length - pointer === 0) return -1;
+      return queue[pointer];
     },
     back: () => {
-      if (front === back) {
-        return -1;
-      }
-      const cur = queue[back - 1];
-      return cur;
+      if (queue.length - pointer === 0) return -1;
+      return queue.at(-1);
     },
   };
 
-  for (let i = 0; i < input.length; i++) {
-    const [str, num] = input[i].split(' ');
+  const result = [];
 
-    const cur = dict[str](num);
+  for (let i = 0; i < list.length; i++) {
+    const [c, n] = list[i].split(' ');
+    const num = Number(n);
 
-    result.push(cur);
+    const r = COMMAND[c](num);
+    if (r !== undefined) {
+      result.push(r);
+    }
   }
 
-  return result.filter((cur) => cur !== undefined).join('\n');
+  return result.join('\n');
 };
 
 //! 정답 출력
-console.log(answer());
+const sol = solve();
+console.log(sol);
