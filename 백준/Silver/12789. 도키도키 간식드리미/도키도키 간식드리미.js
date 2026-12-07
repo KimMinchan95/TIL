@@ -1,54 +1,68 @@
+const fs = require('fs');
+
 const TYPES = {
-  SINGLE: 'SINGLE',
-  ROW: 'ROW',
-  COL: 'COL',
+  SINGLE: 'SINGLE', // 한 토큰(문자열)
+  NUM: 'NUM', // 한 숫자
+  ROW: 'ROW', // 공백 구분 문자열 배열
+  NUMS: 'NUMS', // 공백/개행 구분 숫자 배열 (N개 입력에 유용)
+  LINES: 'LINES', // 줄 단위 문자열 배열
 };
 
-// ** 파일 읽는 방식들 ** //
-const fileRead = (type) => {
-  // 로컬인지에 대한 설정
+const readInput = (type = TYPES.SINGLE) => {
   const localPath = './question.txt';
-  const testPath = '/dev/stdin';
-  const isTest = process.platform === 'linux';
-  const filePath = isTest ? testPath : localPath;
+  const isLinux = process.platform === 'linux';
+  const filePath = isLinux || !fs.existsSync(localPath) ? 0 : localPath;
 
-  const fileRead = require('fs').readFileSync(filePath);
-  // 한개
-  if (type === TYPES.SINGLE) return fileRead.toString().trim();
-  // 한줄
-  if (type === TYPES.ROW) return fileRead.toString().split(' ');
-  // Column
-  if (type === TYPES.COL) return fileRead.toString().trim().split('\n');
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
 
-  throw new Error('파일 읽는 방식 다시 확인해라');
+  switch (type) {
+    case TYPES.SINGLE:
+      return raw;
+    case TYPES.NUM:
+      return Number(raw);
+    case TYPES.ROW:
+      return raw === '' ? [] : raw.split(/ +/);
+    case TYPES.NUMS:
+      return raw === '' ? [] : raw.trim().split(/\s+/).map(Number);
+    case TYPES.LINES:
+      return raw === '' ? [] : raw.split(/\r?\n/);
+    default:
+      throw new Error(`알 수 없는 입력 타입입니다: ${type}`);
+  }
 };
 
 //! 풀이
-const answer = () => {
-  //! 파일 읽기
-  const input = fileRead(TYPES.COL);
-
-  input.shift();
+const solve = () => {
+  const input = readInput(TYPES.NUMS).reverse();
+  const N = input.pop();
 
   const stack = [];
 
-  const arr = input[0].split(' ').map(Number);
+  let cur = 1;
+  while (stack.length || input.length) {
+    const front = input[input.length - 1];
+    const top = stack[stack.length - 1];
 
-  let num = 1;
-
-  while (arr.length) {
-    stack.push(arr.shift());
-
-    for (let i = stack.length - 1; i >= 0; i--) {
-      if (stack[i] !== num) break;
+    if (top === cur) {
       stack.pop();
-      num++;
+      cur++;
+      continue;
     }
+    if (front === cur) {
+      input.pop();
+      cur++;
+      continue;
+    }
+    if (input.length) {
+      stack.push(input.pop());
+      continue;
+    }
+    break;
   }
 
-  if (stack.length) return 'Sad';
-  return 'Nice';
+  return stack.length === 0 ? 'Nice' : 'Sad';
 };
 
 //! 정답 출력
-console.log(answer());
+const sol = solve();
+console.log(sol);
