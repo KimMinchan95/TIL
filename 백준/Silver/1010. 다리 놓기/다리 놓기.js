@@ -38,8 +38,8 @@ const solve = () => {
 
   const factorial = (n) => {
     return Array.from({ length: n }, (_, i) => i + 1).reduce(
-      (acc, cur) => acc * cur,
-      1,
+      (acc, cur) => acc * BigInt(cur),
+      1n,
     );
   };
 
@@ -47,7 +47,7 @@ const solve = () => {
     .map((cur) => {
       const [N, M] = cur.split(' ').map(Number);
 
-      return Math.round(factorial(M) / (factorial(N) * factorial(M - N)));
+      return factorial(M) / (factorial(N) * factorial(M - N));
     })
     .join('\n');
 };
