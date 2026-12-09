@@ -1,61 +1,70 @@
+const fs = require('fs');
+
 const TYPES = {
-  SINGLE: 'SINGLE',
-  ROW: 'ROW',
-  COL: 'COL',
+  SINGLE: 'SINGLE', // 한 토큰(문자열)
+  NUM: 'NUM', // 한 숫자
+  ROW: 'ROW', // 공백 구분 문자열 배열
+  NUMS: 'NUMS', // 공백/개행 구분 숫자 배열 (N개 입력에 유용)
+  LINES: 'LINES', // 줄 단위 문자열 배열
 };
 
-// ** 파일 읽는 방식들 ** //
-const fileRead = (type) => {
-  // 로컬인지에 대한 설정
+const readInput = (type = TYPES.SINGLE) => {
   const localPath = './question.txt';
-  const testPath = '/dev/stdin';
-  const isTest = process.platform === 'linux';
-  const filePath = isTest ? testPath : localPath;
+  const isLinux = process.platform === 'linux';
+  const filePath = isLinux || !fs.existsSync(localPath) ? 0 : localPath;
 
-  const fileRead = require('fs').readFileSync(filePath);
-  // 한개
-  if (type === TYPES.SINGLE) return fileRead.toString().trim();
-  // 한줄
-  if (type === TYPES.ROW) return fileRead.toString().split(' ');
-  // Column
-  if (type === TYPES.COL) return fileRead.toString().trim().split('\n');
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
 
-  throw new Error('파일 읽는 방식 다시 확인해라');
+  switch (type) {
+    case TYPES.SINGLE:
+      return raw;
+    case TYPES.NUM:
+      return Number(raw);
+    case TYPES.ROW:
+      return raw === '' ? [] : raw.split(/ +/);
+    case TYPES.NUMS:
+      return raw === '' ? [] : raw.trim().split(/\s+/).map(Number);
+    case TYPES.LINES:
+      return raw === '' ? [] : raw.split(/\r?\n/);
+    default:
+      throw new Error(`알 수 없는 입력 타입입니다: ${type}`);
+  }
 };
 
 //! 풀이
-const answer = () => {
-  //! 파일 읽기
-  const input = fileRead(TYPES.COL);
-
+const solve = () => {
+  const input = readInput(TYPES.LINES);
   const [N, M] = input.shift().split(' ').map(Number);
 
-  const map = input
-    .filter((en) => en.length >= M)
-    .reduce((acc, cur) => {
-      if (acc.has(cur)) {
-        acc.set(cur, acc.get(cur) + 1);
-      } else {
-        acc.set(cur, 1);
-      }
-      return acc;
-    }, new Map());
+  const map = new Map();
 
-  return [...map]
-    .sort((a, b) => {
-      if (a[1] !== b[1]) {
-        return b[1] - a[1];
-      }
+  for (let i = 0; i < N; i++) {
+    const str = input[i];
+    if (str.length < M) continue;
 
-      if (a[0].length !== b[0].length) {
-        return b[0].length - a[0].length;
-      }
+    if (map.has(str)) {
+      map.set(str, map.get(str) + 1);
+    } else {
+      map.set(str, 1);
+    }
+  }
 
-      return a[0].localeCompare(b[0]);
-    })
-    .map((cur) => cur[0])
-    .join('\n');
+  const list = [];
+  for (const cur of map) {
+    list.push(cur);
+  }
+  list.sort((a, b) => {
+    if (a[1] !== b[1]) {
+      return b[1] - a[1];
+    }
+    if (a[0].length !== b[0].length) {
+      return b[0].length - a[0].length;
+    }
+    return a[0].localeCompare(b[0]);
+  });
+  return list.map((cur) => cur[0]).join('\n');
 };
 
 //! 정답 출력
-console.log(answer());
+const sol = solve();
+console.log(sol);
