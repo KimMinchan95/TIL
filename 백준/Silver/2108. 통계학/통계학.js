@@ -1,71 +1,74 @@
+const fs = require('fs');
+
 const TYPES = {
-  SINGLE: 'SINGLE',
-  ROW: 'ROW',
-  COL: 'COL',
+  SINGLE: 'SINGLE', // 한 토큰(문자열)
+  NUM: 'NUM', // 한 숫자
+  ROW: 'ROW', // 공백 구분 문자열 배열
+  NUMS: 'NUMS', // 공백/개행 구분 숫자 배열 (N개 입력에 유용)
+  LINES: 'LINES', // 줄 단위 문자열 배열
 };
 
-// ** 파일 읽는 방식들 ** //
-const fileRead = (type) => {
-  // 로컬인지에 대한 설정
+const readInput = (type = TYPES.SINGLE) => {
   const localPath = './question.txt';
-  const testPath = '/dev/stdin';
-  const isTest = process.platform === 'linux';
-  const filePath = isTest ? testPath : localPath;
+  const isLinux = process.platform === 'linux';
+  const filePath = isLinux || !fs.existsSync(localPath) ? 0 : localPath;
 
-  const fileRead = require('fs').readFileSync(filePath);
-  // 한개
-  if (type === TYPES.SINGLE) return fileRead.toString().trim();
-  // 한줄
-  if (type === TYPES.ROW) return fileRead.toString().split(' ');
-  // Column
-  if (type === TYPES.COL) return fileRead.toString().trim().split('\n');
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
 
-  throw new Error('파일 읽는 방식 다시 확인해라');
+  switch (type) {
+    case TYPES.SINGLE:
+      return raw;
+    case TYPES.NUM:
+      return Number(raw);
+    case TYPES.ROW:
+      return raw === '' ? [] : raw.split(/ +/);
+    case TYPES.NUMS:
+      return raw === '' ? [] : raw.trim().split(/\s+/).map(Number);
+    case TYPES.LINES:
+      return raw === '' ? [] : raw.split(/\r?\n/);
+    default:
+      throw new Error(`알 수 없는 입력 타입입니다: ${type}`);
+  }
 };
 
 //! 풀이
-const answer = () => {
-  //! 파일 읽기
-  const input = fileRead(TYPES.COL);
+const solve = () => {
+  const input = readInput(TYPES.NUMS);
+  const n = input.shift();
 
-  const len = input.shift();
-  const numList = input.map(Number).sort((a, b) => a - b);
-
-  const result = [];
-
-  // 산술 평균
-  result.push(Math.round(numList.reduce((acc, cur) => acc + cur, 0) / len));
-
-  // 중앙값
-  result.push(numList[Math.floor(len / 2)]);
-
-  // 최빈값
-  const obj = numList.reduce((acc, cur) => {
-    if (acc[cur]) {
-      acc[cur] += 1;
+  const a1 = Math.round(input.reduce((acc, cur) => acc + cur, 0) / n);
+  const a2 = input.sort((a, b) => a - b)[Math.floor(n / 2)];
+  const map = new Map();
+  for (let i = 0; i < n; i++) {
+    const cur = input[i];
+    if (map.has(cur)) {
+      map.set(cur, map.get(cur) + 1);
     } else {
-      acc[cur] = 1;
+      map.set(cur, 1);
     }
-    return acc;
-  }, {});
-
-  const sorted = Object.entries(obj).sort(([a, b], [c, d]) => {
-    if (b === d) {
-      return a - c;
+  }
+  const list = [];
+  for (const cur of map) {
+    list.push(cur);
+  }
+  list.sort((a, b) => {
+    if (a[1] === b[1]) {
+      return a[0] - b[0];
     }
-    return d - b;
+    return b[1] - a[1];
   });
-  result.push(
-    sorted.length > 1 && sorted[0][1] === sorted[1][1]
-      ? Number(sorted[1][0])
-      : Number(sorted[0][0])
-  );
+  const a3 =
+    list.length === 1
+      ? list[0][0]
+      : list[0][1] === list[1][1]
+      ? list[1][0]
+      : list[0][0];
+  const arr = list.map((cur) => cur[0]).sort((a, b) => a - b);
+  const a4 = Math.abs(arr[arr.length - 1] - arr[0]);
 
-  // 범위
-  result.push(Math.max(...numList) - Math.min(...numList));
-
-  return result.join('\n');
+  return [a1, a2, a3, a4].join('\n');
 };
 
 //! 정답 출력
-console.log(answer());
+const sol = solve();
+console.log(sol);
