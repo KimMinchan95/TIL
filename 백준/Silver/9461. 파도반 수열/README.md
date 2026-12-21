@@ -1,22 +1,22 @@
 # [Silver III] 파도반 수열 - 9461 
 
-[문제 링크](https://www.acmicpc.net/problem/9461) 
+[문제 링크](https://acmicpc.net/problem/9461) 
 
 ### 성능 요약
 
-메모리: 9764 KB, 시간: 100 ms
+메모리: 9912 KB, 시간: 47 ms, 언어: node.js
 
 ### 분류
 
-수학, 다이나믹 프로그래밍
+다이나믹 프로그래밍, 수학
 
 ### 제출 일자
 
-2025년 11월 14일 19:02:52
+2026년 12월 22일 00:29:17
 
 ### 문제 설명
 
-<p><img alt="" src="https://www.acmicpc.net/upload/images/pandovan.png" style="float:right; height:182px; width:289px">오른쪽 그림과 같이 삼각형이 나선 모양으로 놓여져 있다. 첫 삼각형은 정삼각형으로 변의 길이는 1이다. 그 다음에는 다음과 같은 과정으로 정삼각형을 계속 추가한다. 나선에서 가장 긴 변의 길이를 k라 했을 때, 그 변에 길이가 k인 정삼각형을 추가한다.</p>
+<p><img alt="" src="https://acmicpc.net/upload/images/pandovan.png" style="float:right; height:182px; width:289px">오른쪽 그림과 같이 삼각형이 나선 모양으로 놓여져 있다. 첫 삼각형은 정삼각형으로 변의 길이는 1이다. 그 다음에는 다음과 같은 과정으로 정삼각형을 계속 추가한다. 나선에서 가장 긴 변의 길이를 k라 했을 때, 그 변에 길이가 k인 정삼각형을 추가한다.</p>
 
 <p>파도반 수열 P(N)은 나선에 있는 정삼각형의 변의 길이이다. P(1)부터 P(10)까지 첫 10개 숫자는 1, 1, 1, 2, 2, 3, 4, 5, 7, 9이다.</p>
 

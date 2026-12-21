@@ -1,50 +1,52 @@
-const { getActiveResourcesInfo } = require('process');
+const fs = require('fs');
 
 const TYPES = {
-  SINGLE: 'SINGLE',
-  ROW: 'ROW',
-  COL: 'COL',
+  SINGLE: 'SINGLE', // 한 토큰(문자열)
+  NUM: 'NUM', // 한 숫자
+  ROW: 'ROW', // 공백 구분 문자열 배열
+  NUMS: 'NUMS', // 공백/개행 구분 숫자 배열 (N개 입력에 유용)
+  LINES: 'LINES', // 줄 단위 문자열 배열
 };
 
-// ** 파일 읽는 방식들 ** //
-const fileRead = (type) => {
-  // 로컬인지에 대한 설정
+const readInput = (type = TYPES.SINGLE) => {
   const localPath = './question.txt';
-  const testPath = '/dev/stdin';
-  const isTest = process.platform === 'linux';
-  const filePath = isTest ? testPath : localPath;
+  const isLinux = process.platform === 'linux';
+  const filePath = isLinux || !fs.existsSync(localPath) ? 0 : localPath;
 
-  const fileRead = require('fs').readFileSync(filePath);
-  // 한개
-  if (type === TYPES.SINGLE) return fileRead.toString().trim();
-  // 한줄
-  if (type === TYPES.ROW) return fileRead.toString().split(' ');
-  // Column
-  if (type === TYPES.COL) return fileRead.toString().trim().split('\n');
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
 
-  throw new Error('파일 읽는 방식 다시 확인해라');
+  switch (type) {
+    case TYPES.SINGLE:
+      return raw;
+    case TYPES.NUM:
+      return Number(raw);
+    case TYPES.ROW:
+      return raw === '' ? [] : raw.split(/ +/);
+    case TYPES.NUMS:
+      return raw === '' ? [] : raw.trim().split(/\s+/).map(Number);
+    case TYPES.LINES:
+      return raw === '' ? [] : raw.split(/\r?\n/);
+    default:
+      throw new Error(`알 수 없는 입력 타입입니다: ${type}`);
+  }
 };
 
 //! 풀이
-const answer = () => {
-  //! 파일 읽기
-  const input = fileRead(TYPES.COL);
-
+const solve = () => {
+  const input = readInput(TYPES.NUMS);
   input.shift();
-  const arr = input.map(Number);
 
-  const memo = [1, 1, 1, 2, 2];
+  const memo = [1, 1, 1, 2, 2, 3, 4, 5, 7, 9];
 
-  const result = [];
-  arr.forEach((num) => {
-    for (let i = memo.length; i < num; i++) {
-      memo[i] = memo[i - 1] + memo[i - 5];
+  const fn = (n) => {
+    for (let i = 3; i < n; i++) {
+      memo[i] = memo[i - 2] + memo[i - 3];
     }
-    result.push(memo[num - 1]);
-  });
-
-  return result.join('\n');
+    return memo[n - 1];
+  };
+  return input.map(fn).join('\n');
 };
 
 //! 정답 출력
-console.log(answer());
+const sol = solve();
+console.log(sol);
