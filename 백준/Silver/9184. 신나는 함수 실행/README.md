@@ -1,10 +1,10 @@
 # [Silver II] 신나는 함수 실행 - 9184 
 
-[문제 링크](https://www.acmicpc.net/problem/9184) 
+[문제 링크](https://acmicpc.net/problem/9184) 
 
 ### 성능 요약
 
-메모리: 29616 KB, 시간: 412 ms
+메모리: 19028 KB, 시간: 104 ms, 언어: node.js
 
 ### 분류
 
@@ -12,7 +12,7 @@
 
 ### 제출 일자
 
-2025년 11월 15일 08:42:30
+2026년 12월 21일 10:46:28
 
 ### 문제 설명
 
@@ -20,13 +20,13 @@
 
 <p>다음과 같은 재귀함수 w(a, b, c)가 있다.</p>
 
-<pre>if a <= 0 or b <= 0 or c <= 0, then w(a, b, c) returns:
+<pre>if a &lt;= 0 or b &lt;= 0 or c &lt;= 0, then w(a, b, c) returns:
     1
 
-if a > 20 or b > 20 or c > 20, then w(a, b, c) returns:
+if a &gt; 20 or b &gt; 20 or c &gt; 20, then w(a, b, c) returns:
     w(20, 20, 20)
 
-if a < b and b < c, then w(a, b, c) returns:
+if a &lt; b and b &lt; c, then w(a, b, c) returns:
     w(a, b, c-1) + w(a, b-1, c-1) - w(a, b-1, c)
 
 otherwise it returns:
